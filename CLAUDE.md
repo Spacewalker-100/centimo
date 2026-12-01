@@ -6,18 +6,21 @@ Panel de finanzas personales para usuarios en Chile. Proyecto personal, versiona
 
 1. Antes de implementar, lee `specs/001-mvp/spec.md`, `plan.md` y `tasks.md`.
 2. Trabaja **una tarea a la vez** de `tasks.md`, en orden, respetando dependencias.
-3. Al terminar una tarea, márcala con `[x]` en `tasks.md` y haz un commit con su ID (ej: `feat(T05): crear tablas base`).
-4. Si algo requiere cambiar el alcance, **no lo implementes**: propón el cambio en `spec.md` y espera aprobación.
-5. Delega según el campo `Agente` de cada tarea (ver sección Agentes).
+3. Al terminar una tarea, márcala con `[x]` en `tasks.md` y haz un commit con su ID (ej: `feat(T07): crear tablas base`).
+4. Trabaja en la rama de la fase (`fase-N/<nombre>`), nunca directo en `main`. Al cerrar la fase se abre un PR a `main`; el push y el merge requieren aprobación del dueño.
+5. Si algo requiere cambiar el alcance, **no lo implementes**: propón el cambio en `spec.md` y espera aprobación.
+6. Delega según el campo `Agente` de cada tarea (ver sección Agentes).
 
 ## Stack
 
-- React 18 + TypeScript (strict) + Vite
-- Tailwind CSS
+- React 19 + TypeScript (strict) + Vite
+- Tailwind CSS v4 (plugin `@tailwindcss/vite`, configuración en CSS; no usar guías de v3)
+- React Router, TanStack Query, React Hook Form
 - Chart.js vía react-chartjs-2
-- Supabase: PostgreSQL, Auth, Row Level Security
+- Supabase: PostgreSQL, Auth (MFA TOTP, captcha Turnstile), Row Level Security, Edge Functions
 - Zod para validación de formularios y datos
-- Vitest + Testing Library; pgTAP para RLS; Playwright para e2e
+- Vitest + Testing Library; pgTAP para RLS; Playwright + axe para e2e
+- Sin backend ni API gateway propios: la lógica de servidor va en Edge Functions o funciones SQL (ver plan §1)
 
 ## Comandos
 
@@ -53,7 +56,11 @@ supabase gen types typescript --local > src/types/database.ts
 - No leer ni modificar `.env`; usar `.env.example` como referencia.
 - Validar en el cliente con Zod **y** en la BD con `check constraints`.
 - No registrar montos ni descripciones de movimientos en logs o consola.
-- Cambios de esquema solo mediante migraciones en `supabase/migrations/`.
+- Cambios de esquema solo mediante migraciones en `supabase/migrations/`. Los datos que deben existir en producción (ej. categorías predefinidas) van en migraciones, no en `seed.sql`.
+- Las políticas de `update` siempre llevan `using` **y** `with check`; las de `insert`/`update` que referencian otra tabla verifican que la fila referenciada sea visible para el usuario (las FK no pasan por RLS).
+- Funciones `security definer` solo si son imprescindibles, con `set search_path = ''`.
+- La `service_role` key solo puede existir como variable de entorno de una Edge Function gestionada por Supabase.
+- `seed.sql` y los tests usan solo datos ficticios, nunca datos reales de personas.
 
 ## Agentes
 
