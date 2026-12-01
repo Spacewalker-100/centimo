@@ -10,7 +10,8 @@ Muchas apps de finanzas están pensadas para otros países (moneda, categorías,
 
 ## Funcionalidades del MVP
 
-- **Cuenta privada:** registro e inicio de sesión con correo; cada usuario ve solo sus datos.
+- **Cuenta privada:** registro e inicio de sesión con correo, verificación en dos pasos (TOTP) y captcha; cada usuario ve solo sus datos.
+- **Control de tus datos:** puedes eliminar tu cuenta y todos tus datos cuando quieras (Ley 21.719).
 - **Movimientos:** ingresos y gastos con monto, fecha, categoría, medio de pago y descripción.
 - **Filtros:** por mes, tipo y categoría, con totales de ingresos, gastos y saldo.
 - **Categorías:** predefinidas para Chile, más categorías propias.
@@ -21,12 +22,14 @@ Fuera del MVP: UF y moneda extranjera, cuotas de tarjeta, importación de cartol
 
 ## Stack
 
-- React 18 + TypeScript + Vite
-- Tailwind CSS
+- React 19 + TypeScript + Vite
+- Tailwind CSS v4
+- React Router, TanStack Query, React Hook Form
 - Chart.js (react-chartjs-2)
-- Supabase: PostgreSQL, Auth y Row Level Security
+- Supabase: PostgreSQL, Auth (MFA), Row Level Security y Edge Functions
 - Zod para validación
-- Vitest, Testing Library, pgTAP y Playwright para tests
+- Vitest, Testing Library, pgTAP y Playwright (+ axe) para tests
+- GitHub Actions, Vercel y Dependabot
 
 ## Desarrollo local
 
@@ -55,7 +58,8 @@ supabase test db               # tests de RLS
 
 - Row Level Security activado en todas las tablas con datos de usuario.
 - Solo se usa la clave pública (anon) de Supabase en el frontend; ninguna clave privada vive en el repositorio.
-- Validación en el cliente (Zod) y en la base de datos (`check constraints`).
+- Validación en el cliente (Zod) y en la base de datos (`check constraints` y triggers).
+- Verificación en dos pasos exigida también en la base de datos, cabeceras de seguridad HTTP y eliminación completa de la cuenta.
 
 ## Cómo se desarrolla
 
@@ -67,7 +71,7 @@ El proyecto sigue Spec-Driven Development: primero se escribe la especificación
 
 ## Hoja de ruta
 
-- v1.1: eliminar cuenta y exportar datos (CSV)
+- v1.1: exportar datos (CSV) e inicio de sesión con Google
 - v1.2: importar cartola en Excel/CSV
 - v1.3: cuotas de tarjeta y gastos recurrentes
 - v1.4: montos en UF
